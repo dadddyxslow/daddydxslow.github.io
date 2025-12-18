@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RAVE İTİRAF SAYFASI</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#000;color:#0ff;min-height:100vh}
+.scanlines::before{
+ content:"";position:fixed;inset:0;
+ background:linear-gradient(rgba(255,255,255,.04) 50%,rgba(0,0,0,.05) 50%);
+ background-size:100% 3px;pointer-events:none;z-index:9999;
+}
+header{text-align:center;padding:40px}
+header img{
+ width:160px;margin:0 auto 20px;display:block;border-radius:14px;
+ box-shadow:0 0 25px #0ff,0 0 50px #f0f;animation:logoPulse 3s infinite;
+}
+@keyframes logoPulse{0%{transform:scale(1)}50%{transform:scale(1.07)}100%{transform:scale(1)}}
+h1{font-size:46px;text-shadow:0 0 15px #0ff,0 0 35px #f0f}
+.container{max-width:900px;margin:auto;padding:20px}
+.card{
+ background:rgba(0,0,0,.65);border:1px solid #0ff;
+ box-shadow:0 0 25px rgba(0,255,255,.3);
+ padding:20px;margin-top:25px;border-radius:12px;
+}
+input,textarea{
+ width:100%;padding:12px;margin-top:10px;
+ background:#000;border:1px solid #0ff;color:#0ff;border-radius:8px;
+}
+button{
+ margin-top:15px;width:100%;padding:15px;font-size:18px;
+ border:none;cursor:pointer;color:#000;
+ background:linear-gradient(90deg,#ff004c,#00ffff);border-radius:10px;
+}
+.confession{
+ margin-top:15px;padding:15px;border:1px dashed #0ff;
+ border-radius:8px;background:rgba(0,0,0,.4);
+}
+.confession img,.confession video{
+ max-width:100%;margin-top:10px;border:1px solid #0ff;
+ border-radius:8px;box-shadow:0 0 20px #0ff;
+}
+.like{cursor:pointer;display:inline-block;margin-top:10px}
+footer{text-align:center;margin:40px 0;opacity:.4}
+</style>
+</head>
+
+<body class="scanlines">
+
+<header>
+ <img src="rave.jpg">
+ <h1>RAVE İTİRAF</h1>
+ <p>İtirafını yaz, anında paylaş</p>
+</header>
+
+<div class="container">
+ <div class="card">
+  <input id="name" placeholder="Ad / Rumuz">
+  <textarea id="text" placeholder="İtirafını yaz..."></textarea>
+  <input type="file" id="image" accept="image/*">
+  <input type="file" id="video" accept="video/*">
+  <button onclick="send()">GÖNDER</button>
+ </div>
+
+ <div class="card">
+  <h2>🔥 Son İtiraflar</h2>
+  <div id="list"></div>
+ </div>
+</div>
+
+<footer>© 2025 RAVE SYSTEM</footer>
+
+<script>
+let confessions = JSON.parse(localStorage.getItem("confessions")) || [];
+
+function send(){
+ let c={
+  name:document.getElementById("name").value||"Anonim",
+  text:document.getElementById("text").value,
+  img:null,video:null,likes:0,time:new Date().toLocaleString()
+ };
+ let img=document.getElementById("image").files[0];
+ let vid=document.getElementById("video").files[0];
+ if(!c.text) return alert("Boş olmaz");
+
+ if(img){let r=new FileReader();r.onload=e=>{c.img=e.target.result;next(c,vid)};r.readAsDataURL(img);}
+ else next(c,vid);
+}
+
+function next(c,vid){
+ if(vid){let r=new FileReader();r.onload=e=>{c.video=e.target.result;save(c)};r.readAsDataURL(vid);}
+ else save(c);
+}
+
+function save(c){
+ confessions.unshift(c);
+ localStorage.setItem("confessions",JSON.stringify(confessions));
+ render();
+}
+
+function like(i){
+ confessions[i].likes++;
+ localStorage.setItem("confessions",JSON.stringify(confessions));
+ render();
+}
+
+function render(){
+ document.getElementById("list").innerHTML=
+ confessions.map((c,i)=>`
+ <div class="confession">
+  <b>${c.name}</b><p>${c.text}</p>
+  ${c.img?`<img src="${c.img}">`:""}
+  ${c.video?`<video controls src="${c.video}"></video>`:""}
+  <small>${c.time}</small><br>
+  <span class="like" onclick="like(${i})">❤️ ${c.likes}</span>
+ </div>`).join("");
+}
+render();
+</script>
+
+</body>
+</html>
